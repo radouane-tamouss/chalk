@@ -235,7 +235,9 @@ function assembleStyles() {
 				// eslint-disable-next-line no-bitwise
 				let result = 30 + ((Math.round(blue) << 2) | (Math.round(green) << 1) | Math.round(red));
 
-				if (value === 2) {
+				// Round so the grayscale ramp (232-255) can reach bright white.
+				// Raw grayscale max is (230+8)/255*2 ≈ 1.87, so `value === 2` never holds there.
+				if (Math.round(value) === 2) {
 					result += 60;
 				}
 
