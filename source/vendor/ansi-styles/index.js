@@ -208,23 +208,27 @@ function assembleStyles() {
 					return 90 + (code - 8);
 				}
 
-				let red;
-				let green;
-				let blue;
-
 				if (code >= 232) {
-					red = (((code - 232) * 10) + 8) / 255;
-					green = red;
-					blue = red;
-				} else {
-					code -= 16;
+					const gray = (((code - 232) * 10) + 8) / 255;
 
-					const remainder = code % 36;
+					// The grayscale ramp tops out at 238/255, so the shared
+					// `value === 2` bright promotion below is unreachable here.
+					// Round brightness the same way color-convert does:
+					// 232–243 → black, 244–250 → white, 251–255 → bright white.
+					if (gray < 0.5) {
+						return 30;
+					}
 
-					red = Math.floor(code / 36) / 5;
-					green = Math.floor(remainder / 6) / 5;
-					blue = (remainder % 6) / 5;
+					return gray < 0.75 ? 37 : 97;
 				}
+
+				code -= 16;
+
+				const remainder = code % 36;
+
+				const red = Math.floor(code / 36) / 5;
+				const green = Math.floor(remainder / 6) / 5;
+				const blue = (remainder % 6) / 5;
 
 				const value = Math.max(red, green, blue) * 2;
 
